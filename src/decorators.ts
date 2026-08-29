@@ -14,7 +14,7 @@ export const METADATA_KEYS = {
     EXCLUDE: Symbol('solid-class:exclude')
 };
 
-export type CastType = 'string' | 'number' | 'boolean';
+export type CastType = 'string' | 'number' | 'boolean' | 'string[]' | 'number[]' | 'boolean[]' | 'object' | 'raw' | 'any';
 export type ClassConstructor<T = any> = new (...args: any[]) => T;
 export type ClassFactory = () => ClassConstructor;
 export type EnrichCallback = (data: any) => any;

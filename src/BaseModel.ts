@@ -69,9 +69,10 @@ export class BaseModel {
             // Handle @CastObject
             const castObjectFn: ClassFactory | undefined = getMetadata(METADATA_KEYS.CAST_OBJECT, this, propertyKey);
             if (castObjectFn) {
-                // Must be an object, not null, and not an Array
-                if (typeof rawValue === 'object' && rawValue !== null && !Array.isArray(rawValue)) {
-                    const ClassConstructor = castObjectFn();
+                const ClassConstructor = castObjectFn();
+                if (rawValue instanceof ClassConstructor) {
+                    (this as any)[propertyKey] = rawValue;
+                } else if (typeof rawValue === 'object' && !Array.isArray(rawValue)) {
                     const instance = new ClassConstructor();
                     if (instance instanceof BaseModel) {
                         (this as any)[propertyKey] = instance.assign(rawValue);
@@ -92,6 +93,9 @@ export class BaseModel {
                     const validInstances = rawValue
                         .filter((item: any) => typeof item === 'object' && item !== null && !Array.isArray(item))
                         .map((item: any) => {
+                            if (item instanceof ClassConstructor) {
+                                return item;
+                            }
                             const instance = new ClassConstructor();
                             if (instance instanceof BaseModel) {
                                 return instance.assign(item);
@@ -236,8 +240,26 @@ export class BaseModel {
 
     /**
      * Evaluates properties against decorated structural constraints after data assimilation.
+     * Throws ValidationErrorsList if any validations fail.
      */
-    private validate(): void {
+    public validate(): void {
+        const errors = this.getErrors();
+        if (errors.length > 0) {
+            throw new ValidationErrorsList(errors);
+        }
+    }
+
+    /**
+     * Returns true if all decorated validation constraints are met, false otherwise.
+     */
+    public isValid(): boolean {
+        return this.getErrors().length === 0;
+    }
+
+    /**
+     * Evaluates all decorated validation rules on this instance and returns an array of ValidationErrors.
+     */
+    public getErrors(): ValidationError[] {
         const properties = this.getAllProperties();
         const errors: ValidationError[] = [];
 
@@ -269,15 +291,13 @@ export class BaseModel {
             }
         }
 
-        if (errors.length > 0) {
-            throw new ValidationErrorsList(errors);
-        }
+        return errors;
     }
 
     /**
      * Walk the prototype chain to collect all decorated property keys
      */
-    private getAllProperties(): string[] {
+    protected getAllProperties(): string[] {
         const properties = new Set<string>();
         let currentProto = Object.getPrototypeOf(this);
 
@@ -322,6 +342,36 @@ export class BaseModel {
                 if (value === 'false' || value === '0') return false;
                 if (value === 'true' || value === '1') return true;
                 return Boolean(value);
+
+            case 'string[]':
+                if (!Array.isArray(value)) return undefined;
+                return value
+                    .filter((v: any) => v !== null && v !== undefined)
+                    .map((v: any) => (typeof v === 'object' ? JSON.stringify(v) : String(v)));
+
+            case 'number[]':
+                if (!Array.isArray(value)) return undefined;
+                return value
+                    .map((v: any) => (typeof v === 'object' || v === '' ? NaN : Number(v)))
+                    .filter((v: number) => !isNaN(v));
+
+            case 'boolean[]':
+                if (!Array.isArray(value)) return undefined;
+                return value.map((v: any) => {
+                    if (v === 'false' || v === '0') return false;
+                    if (v === 'true' || v === '1') return true;
+                    return Boolean(v);
+                });
+
+            case 'object':
+                if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+                    return { ...value };
+                }
+                return undefined;
+
+            case 'raw':
+            case 'any':
+                return value;
 
             default:
                 return value;

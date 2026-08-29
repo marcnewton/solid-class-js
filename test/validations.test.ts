@@ -114,4 +114,22 @@ describe('Validation Decorators', () => {
             expect(ageError.constraint).toBe('max');
         }
     });
+
+    it('should support standalone isValid(), getErrors(), and validate() inspection', () => {
+        const model = new ValidatedModel();
+        model.assign({ username: 'valid_user', password: 'valid_pwd', age: 25 }, false);
+
+        expect(model.isValid()).toBe(true);
+        expect(model.getErrors()).toHaveLength(0);
+        expect(() => model.validate()).not.toThrow();
+
+        // Mutate to invalid state
+        model.age = 15; // Min is 18
+        expect(model.isValid()).toBe(false);
+        const errors = model.getErrors();
+        expect(errors).toHaveLength(1);
+        expect(errors[0].property).toBe('age');
+        expect(errors[0].constraint).toBe('min');
+        expect(() => model.validate()).toThrow(ValidationErrorsList);
+    });
 });
