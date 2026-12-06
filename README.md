@@ -54,7 +54,7 @@ bun add @marc-newton/solid-class-js
 Extend the `BaseModel` to inherit the `assign` functionality. Use decorators to define your property types and nested structures.
 
 ```typescript
-import { BaseModel, Cast, CastArray, Enrich } from 'solid-class-js';
+import { BaseModel, Cast, CastArray, Enrich } from '@marc-newton/solid-class-js';
 
 // A nested class model
 class Address extends BaseModel {

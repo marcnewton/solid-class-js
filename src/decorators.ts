@@ -2,16 +2,16 @@ import { defineMetadata, getMetadata, getOwnMetadata } from './metadata';
 import { ValidationError } from './errors';
 
 export const METADATA_KEYS = {
-    CAST: Symbol('solid-class:cast'),
-    CAST_OBJECT: Symbol('solid-class:cast-object'),
-    CAST_ARRAY: Symbol('solid-class:cast-array'),
-    ENRICH: Symbol('solid-class:enrich'),
-    PROPERTIES: Symbol('solid-class:properties'),
-    VALIDATION: Symbol('solid-class:validation'),
-    DEFAULT: Symbol('solid-class:default'),
-    CAST_DATE: Symbol('solid-class:cast-date'),
-    MAP_FROM: Symbol('solid-class:map-from'),
-    EXCLUDE: Symbol('solid-class:exclude')
+    CAST: Symbol.for('solid-class:cast'),
+    CAST_OBJECT: Symbol.for('solid-class:cast-object'),
+    CAST_ARRAY: Symbol.for('solid-class:cast-array'),
+    ENRICH: Symbol.for('solid-class:enrich'),
+    PROPERTIES: Symbol.for('solid-class:properties'),
+    VALIDATION: Symbol.for('solid-class:validation'),
+    DEFAULT: Symbol.for('solid-class:default'),
+    CAST_DATE: Symbol.for('solid-class:cast-date'),
+    MAP_FROM: Symbol.for('solid-class:map-from'),
+    EXCLUDE: Symbol.for('solid-class:exclude')
 };
 
 export type CastType = 'string' | 'number' | 'boolean' | 'string[]' | 'number[]' | 'boolean[]' | 'object' | 'raw' | 'any';

@@ -1,4 +1,4 @@
-import { BaseModel, Cast, CastArray, CastObject, Enrich } from '../src';
+import { BaseModel, Cast, CastArray, CastObject, Enrich, METADATA_KEYS } from '../src';
 
 class Address extends BaseModel {
     @Cast('string')
@@ -122,5 +122,16 @@ describe('Solid Class JS', () => {
 
         expect(user.id).toBeUndefined(); // Array wrapper of an object fails primitive number typecast
         expect(user.username).toBe('{"fake":"data"}');
+    });
+
+    it('stores decorator metadata in a global Symbol.for registry for cross-module compatibility', () => {
+        expect(METADATA_KEYS.CAST).toBe(Symbol.for('solid-class:cast'));
+
+        const globalRegistry = (globalThis as Record<symbol, unknown>)[
+            Symbol.for('solid-class:metadata-registry')
+        ] as WeakMap<any, any>;
+
+        expect(globalRegistry).toBeInstanceOf(WeakMap);
+        expect(globalRegistry.has(User.prototype)).toBe(true);
     });
 });

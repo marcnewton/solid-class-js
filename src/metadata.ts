@@ -1,5 +1,15 @@
-// A global registry for class metadata, mimicking reflect-metadata without prototype pollution or dependencies
-const metadataRegistry = new WeakMap<any, Map<symbol, Map<string | symbol, any>>>();
+// A global registry for class metadata, mimicking reflect-metadata without prototype pollution or dependencies.
+// Stored on globalThis via Symbol.for so multiple module graphs (CJS/ESM or nested packages) share metadata safely.
+type MetadataRegistry = WeakMap<any, Map<symbol, Map<string | symbol, any>>>;
+
+const METADATA_REGISTRY_SYMBOL = Symbol.for('solid-class:metadata-registry');
+const globalScope = globalThis as Record<symbol, unknown>;
+
+if (!globalScope[METADATA_REGISTRY_SYMBOL]) {
+    globalScope[METADATA_REGISTRY_SYMBOL] = new WeakMap();
+}
+
+const metadataRegistry = globalScope[METADATA_REGISTRY_SYMBOL] as MetadataRegistry;
 
 const CLASS_LEVEL_SYMBOL = Symbol.for('solid-class:class-level');
 

@@ -2,6 +2,16 @@ import { METADATA_KEYS, CastType, ClassFactory, EnrichCallback, ValidatorFunctio
 import { ValidationError, ValidationErrorsList } from './errors';
 import { getMetadata, getOwnMetadata } from './metadata';
 
+function isBaseModelLike(val: any): val is BaseModel {
+    return (
+        val instanceof BaseModel ||
+        (typeof val === 'object' &&
+            val !== null &&
+            typeof val.assign === 'function' &&
+            typeof val.__serialize === 'function')
+    );
+}
+
 export class BaseModel {
     private __baseline?: string;
 
@@ -74,7 +84,7 @@ export class BaseModel {
                     (this as any)[propertyKey] = rawValue;
                 } else if (typeof rawValue === 'object' && !Array.isArray(rawValue)) {
                     const instance = new ClassConstructor();
-                    if (instance instanceof BaseModel) {
+                    if (isBaseModelLike(instance)) {
                         (this as any)[propertyKey] = instance.assign(rawValue);
                     } else {
                         Object.assign(instance, rawValue);
@@ -97,7 +107,7 @@ export class BaseModel {
                                 return item;
                             }
                             const instance = new ClassConstructor();
-                            if (instance instanceof BaseModel) {
+                            if (isBaseModelLike(instance)) {
                                 return instance.assign(item);
                             }
                             Object.assign(instance, item);
@@ -226,10 +236,10 @@ export class BaseModel {
             let value = (this as any)[propertyKey];
 
             // If nested structure exists cascade context rules gracefully
-            if (value instanceof BaseModel) {
+            if (isBaseModelLike(value)) {
                 value = (value as any).__serialize(context, ignoreExclusions);
             } else if (Array.isArray(value)) {
-                value = value.map(item => item instanceof BaseModel ? (item as any).__serialize(context, ignoreExclusions) : item);
+                value = value.map(item => isBaseModelLike(item) ? (item as any).__serialize(context, ignoreExclusions) : item);
             }
 
             payload[propertyKey] = value;
